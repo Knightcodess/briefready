@@ -20,8 +20,6 @@ module.exports = async (req, res) => {
     const raw = JSON.parse((await r.json()).candidates[0].content.parts[0].text);
     const ai = raw.filter(p => p && typeof p.text === 'string' && ['Confirmed', 'Unclear'].includes(p.label));
     if (!ai.length) throw new Error('empty');
-    const covered = new Set(ai.map(p => p.topic));
-    const missing = E.review(text).filter(p => p.label === 'Missing' && !covered.has(p.topic));
-    res.status(200).json({ points: [...E.verify(ai, text), ...missing] });
+    res.status(200).json({ points: E.guard(ai, text) });
   } catch (e) { res.status(502).json({ error: 'AI failed' }); }
 };
