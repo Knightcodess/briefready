@@ -1,23 +1,29 @@
 # BriefReady
-Turns one pasted project request into an editable brief with Confirmed, Unclear and Missing points.
+Turns a vague client request into an editable brief with Confirmed, Unclear and Missing points.
 
-## Run
-`node test.js` runs the tests. `npx vercel dev` starts the app. Opening `index.html` directly uses rule-only mode.
+Live: https://briefready-theta-three.vercel.app
+
+## Run it
+1. `git clone https://github.com/Knightcodess/briefready && cd briefready`
+2. `node test.js` (Node 18 or newer, no install needed)
+3. `npx vercel dev`, or open `index.html` for rule-only mode
 
 ## Environment variables (optional)
-`GEMINI_API_KEY` and `GEMINI_MODEL`. Without them the built-in rules are used.
+- `GEMINI_API_KEY`: Google AI Studio key
+- `GEMINI_MODEL`: for example `gemini-3.5-flash-lite`
 
-## Architecture
-`index.html` (interface, with an inline copy of the engine so it runs on its own) -> `api/review.js` (Gemini) -> `engine.js` (quote check, rules, reply matching).
-
-## Changes from the Round 1 plan
-Plain JavaScript replaces React, TypeScript, Tailwind, Zod and Vitest, to keep setup simple.
+## Files
+- `index.html`: interface, with an inline copy of the engine
+- `engine.js`: rules, quote check, AI guard, reply matching
+- `api/review.js`: serverless Gemini call
+- `test.js`: logic tests
 
 ## Known limitations
-English only. Keyword rules can miss or mislabel points, so review every one. A quote check proves the words exist, not that the reading is right. Reply matching is by topic. Rate limiting is per server instance.
+English only. Keyword rules can miss or mislabel points. A quote check proves words exist, not that the reading is right. Mixed sentences such as "no X but add Y" may be listed wholly as not included. Rate limiting is per server instance.
 
 ## Roadmap
-1. Hindi and Marathi requests. 2. Shareable client answer form. 3. Brief version history.
+1. Hindi and Marathi requests
+2. Shareable client answer form
+3. Brief version history
 
-## Disclosure
 Code and documentation were written with AI assistance (Claude).

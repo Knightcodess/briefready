@@ -11,3 +11,8 @@ assert(E.review('!!!! ???? ....').every(x => x.label === 'Missing'));
 console.log('All tests passed');
 assert(require('fs').readFileSync('index.html', 'utf8').includes(require('fs').readFileSync('engine.js', 'utf8')), 'index.html engine copy is out of date');
 console.log('Page copy matches engine.js');
+const g = E.guard([{ label: 'Confirmed', text: 'A modern site', quote: 'Build a modern website for my bakery quickly.', topic: 'design' }, { label: 'Confirmed', text: 'Menu', quote: 'It needs a menu page and a contact form.', topic: 'pages' }], t);
+assert(!g.some(x => x.label === 'Confirmed' && /modern/.test(x.quote)));
+assert.strictEqual(g.filter(x => x.label === 'Unclear').length, 2);
+assert(g.some(x => x.label === 'Confirmed' && x.text === 'It needs a menu page and a contact form.'));
+console.log('AI guard tests passed');
