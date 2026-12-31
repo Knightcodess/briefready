@@ -23,23 +23,34 @@ mark.c{background:#bfe8cc}mark.u{background:#ffdf8f}.key{font:700 13px system-ui
 .steps{list-style:none;padding:0;margin:0;counter-reset:s}.steps li{counter-increment:s;display:block;position:relative;padding:8px 0 8px 52px;min-height:44px}
 .steps li:before{content:counter(s);position:absolute;left:0;top:4px;width:36px;height:36px;border-radius:50%;background:#1d1c1a;color:#ffb65c;text-align:center;font:700 18px/36px Georgia,serif}
 footer{text-align:center;padding:22px;color:#5b574f;font-size:14px}
-</style></head><body><header><div class="wrap"><b class="logo">BriefReady</b>
-<h1>Stop guessing what your client meant.</h1>
+</style><style>
+:root{--bg:#f7f5f2;--card:#fff;--ink:#141018;--line:#c9c3d1}body.dark{--bg:#141018;--card:#221c2c;--ink:#f6f2ff;--line:#8b7ca8}
+body{background:var(--bg);color:var(--ink);font-family:'Trebuchet MS',system-ui,sans-serif}
+header{background:#141018}h1,h2,header h1,.cards b,.logo{font-family:'Arial Black',system-ui,sans-serif}header h1 em{font-style:normal;background:#cfe3a8;color:#141018;padding:0 8px}
+.blocks{display:none}.blocks i{flex:1;background:#cfe3a8}.blocks i:nth-child(4n+2){background:#e59ab2}.blocks i:nth-child(4n+3){background:#8f7fc4}.blocks i:nth-child(4n){background:#e8b477}
+.demo{border-radius:18px;box-shadow:0 6px 18px #0004;color:#141018}main>section,#intro section,#out section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 3px 12px #14101814}
+textarea,input,select,pre,.p,.cards button{background:var(--card);color:var(--ink)}button{border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);box-shadow:none}#go{background:#cfe3a8;color:#141018}
+.cards button{border-radius:16px}blockquote,small,footer{color:var(--ink)}mark{color:#141018}
+#meter{height:18px;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0}#fill{height:100%;width:0;background:linear-gradient(90deg,#e59ab2,#e8b477,#cfe3a8);transition:width .5s}
+body.dark .Confirmed select{color:#7ee2a8}body.dark .Unclear select{color:#ffc766}body.dark .Missing select{color:#ff9a90}body.dark #msg{color:#ff9a90}
+.chips button{padding:5px 12px;font-size:14px}.chips .on{background:#8f7fc4;color:#fff}
+</style><style>body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%234b3f8f%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2018h38v26H30l-9%209v-9h-7zM106%2016h28l10%2010v34h-38zM113%2032h22M113%2042h22M20%20112h34v34H20zM27%20129l7%207%2013-15M108%20146l6-16%2030-30%2010%2010-30%2030zM138%20106l10%2010%22/%3E%3Cpath%20d%3D%22M76%2078c0-14%2022-14%2022-1%200%209-11%208-11%2018M87%20105v1%22/%3E%3C/svg%3E")}body.dark{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%23cfc4ff%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2018h38v26H30l-9%209v-9h-7zM106%2016h28l10%2010v34h-38zM113%2032h22M113%2042h22M20%20112h34v34H20zM27%20129l7%207%2013-15M108%20146l6-16%2030-30%2010%2010-30%2030zM138%20106l10%2010%22/%3E%3Cpath%20d%3D%22M76%2078c0-14%2022-14%2022-1%200%209-11%208-11%2018M87%20105v1%22/%3E%3C/svg%3E")}</style></head><body><header><div class="wrap"><b class="logo">BriefReady</b>
+<h1>Vague brief? <em>Fix it.</em></h1>
 <p>Paste their message. See what is settled, what is vague and what nobody said.</p>
 <div class="demo">“Build a <mark class="u">modern</mark> website <mark class="u">quickly</mark>. It needs a <mark class="c">menu page</mark> and a <mark class="c">contact form</mark>.”
-<div class="key"><span class="c">Confirmed</span><span class="u">Unclear</span><span class="m">Missing: budget, hosting</span></div></div></div></header><main>
+<div class="key"><span class="c">Confirmed</span><span class="u">Unclear</span><span class="m">Missing: budget, hosting</span></div></div></div></header><div class="blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><main>
 <section><label for="req"><b>1. Paste the client's request</b></label><textarea id="req" rows="6" maxlength="5000" placeholder="Example: Build a website for my shop. It needs..."></textarea>
-<button id="go">Review request</button><button id="sample">Try a sample</button><button id="reset">Start over</button><div id="msg" role="alert"></div><small>With AI on, text is sent to Google Gemini. Remove private details first.</small></section>
-<div id="intro"><section><h2>Try a real-life message</h2><div class="cards">
+<button id="mic" type="button" hidden>🎤 Speak</button><button id="theme" type="button">🌓 Theme</button><br><button id="go">Review request</button><button id="sample">Try a sample</button><button id="reset">Start over</button><div id="msg" role="alert"></div><small>With AI on, text is sent to Google Gemini. Remove private details first.</small></section>
+<div id="intro"><section><h2>From chat to clear brief</h2><svg viewBox="0 0 390 180" width="100%" role="img" aria-label="A vague chat message turns into a brief with confirmed, unclear and missing points" font-family="system-ui,sans-serif"><path d="M10 45q0-15 15-15h110q15 0 15 15v50q0 15-15 15H45l-22 20v-20q-13-2-13-15z" fill="#cfe3a8"/><text x="24" y="58" font-size="13" fill="#141018">“Need a site,</text><text x="24" y="77" font-size="13" fill="#141018">make it modern,</text><text x="24" y="96" font-size="13" fill="#141018">quickly!”</text><path d="M158 85h34m-10-9 10 9-10 9" fill="none" stroke="#8f7fc4" stroke-width="4" stroke-linecap="round"/><rect x="202" y="20" width="178" height="142" rx="14" fill="#fff" stroke="#8f7fc4" stroke-width="2"/><circle cx="218" cy="62" r="7" fill="#1f6f43"/><text x="232" y="66" font-size="11" fill="#141018">Menu page · confirmed</text><circle cx="218" cy="102" r="7" fill="#b26a00"/><text x="232" y="106" font-size="11" fill="#141018">“modern” · unclear</text><circle cx="218" cy="142" r="7" fill="#a8251b"/><text x="232" y="146" font-size="11" fill="#141018">Budget · missing</text></svg></section><section><h2>Try a real-life message</h2><div class="cards">
 <button data-ex="We need a simple website for our clinic. Patients should book appointments. Budget is Rs 15000."><b>Clinic</b>Bookings with a fixed budget</button>
 <button data-ex="Make a nice landing page for our college fest ASAP. Add a registration form. No payments."><b>College fest</b>Urgent, no payments</button>
 <button data-ex="I want a professional portfolio with a gallery and contact section. I will provide the photos."><b>Photographer</b>Client sends the photos</button></div></section>
 <section><h2>How it works</h2><ol class="steps"><li><b>Paste</b> the request from WhatsApp or email.</li><li><b>Check</b> each point against the client’s own words.</li><li><b>Send</b> the questions, then paste the reply to update the brief.</li></ol></section></div>
 <div id="out" hidden>
 <section><h2>Original request</h2><pre id="orig"></pre></section>
-<section><h2>2. Check each point</h2><p id="count"></p><div id="list"></div><input id="new" placeholder="Add a point of your own" aria-label="New point"><button id="add">Add point</button></section>
+<section><h2>2. Check each point</h2><b id="score"></b><div id="meter"><div id="fill"></div></div><p id="count"></p><div class="chips"><button data-f="All">All</button><button data-f="Confirmed">Confirmed</button><button data-f="Unclear">Unclear</button><button data-f="Missing">Missing</button></div><div id="list"></div><input id="new" placeholder="Add a point of your own" aria-label="New point"><button id="add">Add point</button></section>
 <section><h2>3. Brief and checklist</h2><pre id="brief"></pre><button data-copy="brief">Copy brief</button></section>
-<section><h2>4. Questions for the client</h2><pre id="qs"></pre><button data-copy="qs">Copy questions</button></section>
+<section><h2>4. Questions for the client</h2><pre id="qs"></pre><button data-copy="qs">Copy questions</button><button id="wa">Send on WhatsApp</button><button id="dl">Download brief</button></section>
 <section><h2>5. Got a reply?</h2><textarea id="reply" rows="4" maxlength="5000" aria-label="Client reply"></textarea><button id="check">Find updates</button><div id="ups"></div></section>
 </div></main><footer>BriefReady by Knight Code. Always check the brief with your client.</footer><script>/*engine*/
 (function (g) {
@@ -136,4 +147,20 @@ el('button','Accept ticked',U).onclick=()=>{boxes.filter(b=>b[0].checked).forEac
 document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('req').value=b.dataset.ex;$('go').click()});
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const n=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select the text to copy'}setTimeout(()=>b.textContent=n,1500)});
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.points){S=v;$('req').value=v.text;draw();show()}}catch(e){}
+</script><script>
+let filter='All';
+function extras(){const all=S.points.length,ok=S.points.filter(p=>p.label==='Confirmed').length,n=all?Math.round(ok*100/all):0;
+$('score').textContent='Brief readiness: '+n+'% '+(n<40?'· ask before you quote':n<80?'· getting there':'· nearly ready');$('fill').style.width=n+'%';
+document.querySelectorAll('#list .p').forEach(d=>d.hidden=filter!=='All'&&!d.classList.contains(filter));
+document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter))}
+new MutationObserver(extras).observe($('list'),{childList:true});extras();
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;extras()});
+$('wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('Hi! A few questions before I start:\n\n'+$('qs').textContent),'_blank','noopener');
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('brief').textContent+'\n\nQUESTIONS\n'+$('qs').textContent],{type:'text/plain'}));a.download='project-brief.txt';a.click();URL.revokeObjectURL(a.href)};
+const dark=v=>{document.body.classList.toggle('dark',v);try{localStorage.setItem('br-dark',v?1:'')}catch(e){}};
+try{dark(!!localStorage.getItem('br-dark'))}catch(e){}$('theme').onclick=()=>dark(!document.body.classList.contains('dark'));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){$('mic').hidden=false;$('mic').onclick=()=>{const r=new SR();r.lang='en-IN';$('mic').textContent='Listening…';
+r.onresult=e=>{$('req').value=($('req').value+' '+e.results[0][0].transcript).trim().slice(0,5000)};
+r.onerror=()=>{$('msg').textContent='Could not hear you. Please type the request.'};r.onend=()=>{$('mic').textContent='🎤 Speak'};r.start()}}
 </script></body></html>
