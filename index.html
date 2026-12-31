@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BriefReady</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#1d1c1a;font:16px/1.55 system-ui,sans-serif}
+header,main{max-width:760px;margin:auto;padding:0 18px}header{padding-top:22px;padding-bottom:14px;border-bottom:3px solid #1d1c1a}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:700}h1{font-size:34px;margin:0}header p{margin:4px 0 0;font:italic 17px Georgia,serif;color:#5b574f}
+section{padding:22px 0;border-bottom:1px solid #cfc8b8}h2{font-size:22px;margin:0 0 10px}label{display:block;margin-bottom:8px}
+textarea,input,select{font:inherit;color:inherit;width:100%;background:#fffdf8;border:1px solid #8d877a;border-radius:3px;padding:10px}
+button{font:inherit;font-weight:600;background:#fffdf8;color:#1d1c1a;border:1px solid #1d1c1a;border-radius:3px;padding:10px 16px;margin:10px 8px 0 0;cursor:pointer}
+#go{background:#1d1c1a;color:#fffdf8}button:disabled{opacity:.5}:focus-visible{outline:3px solid #2457c5;outline-offset:2px}
+.p{padding:14px 0 14px 14px;border-left:4px solid;border-bottom:1px dashed #cfc8b8;margin-top:12px}.p input{margin:8px 0}
+.p select{width:auto;padding:4px 8px;font-weight:700}.p button{font-size:13px;padding:4px 10px;margin:0}
+.Confirmed{border-left-color:#1f6f43}.Unclear{border-left-color:#b26a00}.Missing{border-left-color:#a8251b}
+.Confirmed select{color:#1f6f43}.Unclear select{color:#8a5200}.Missing select{color:#a8251b}
+blockquote{margin:0 0 8px;font:italic 15px Georgia,serif;cursor:pointer;text-decoration:underline dotted}
+pre{white-space:pre-wrap;font:inherit;background:#fffdf8;border:1px solid #cfc8b8;padding:14px;margin:0}mark{background:#ffe58a}
+#msg{color:#a8251b;margin-top:8px}small{color:#5b574f}#count{font-weight:700}
+</style></head><body><header><h1>BriefReady</h1><p>Know what the client said, and what they didn’t.</p></header><main>
+<section><label for="req"><b>1. Paste the client's request</b></label><textarea id="req" rows="6" maxlength="5000" placeholder="Example: Build a website for my shop. It needs..."></textarea>
+<button id="go">Review request</button><button id="sample">Try a sample</button><button id="reset">Start over</button><div id="msg" role="alert"></div><small>With AI on, text is sent to Google Gemini. Remove private details first.</small></section>
+<div id="out" hidden>
+<section><h2>Original request</h2><pre id="orig"></pre></section>
+<section><h2>2. Check each point</h2><p id="count"></p><div id="list"></div><input id="new" placeholder="Add a point of your own" aria-label="New point"><button id="add">Add point</button></section>
+<section><h2>3. Brief and checklist</h2><pre id="brief"></pre><button data-copy="brief">Copy brief</button></section>
+<section><h2>4. Questions for the client</h2><pre id="qs"></pre><button data-copy="qs">Copy questions</button></section>
+<section><h2>5. Got a reply?</h2><textarea id="reply" rows="4" maxlength="5000" aria-label="Client reply"></textarea><button id="check">Find updates</button><div id="ups"></div></section>
+</div></main><script>/*engine*/
+(function (g) {
+  const TOPICS = [
+    ['pages', 'Pages', /\b(pages?|screens?|sections?)\b/i, 'Which pages do you need?', 1],
+    ['features', 'Features', /\b(form|login|payments?|cart|booking|search|gallery|chat|dashboard|order\w*)\b/i, 'What must visitors be able to do on the site?', 1],
+    ['content', 'Content', /\b(content|text|photos?|images?|logo|copy)\b/i, 'Who will provide the text, photos and logo, and by when?', 1],
+    ['deadline', 'Deadline', /\b(deadline|by \d|before \w+|days?|weeks?|months?|january|february|march|april|june|july|august|september|october|november|december)\b/i, 'What exact date must this be live?', 1],
+    ['budget', 'Budget', /(₹|\$|\brs\.?\s?\d|\b(budget|price|cost)\b)/i, 'What is your budget?', 1],
+    ['design', 'Design', /\b(design|colou?rs?|theme|style|brand)\b/i, 'Can you share two websites whose style you like?', 2],
+    ['hosting', 'Domain and hosting', /\b(domain|hosting|server)\b/i, 'Who provides the domain and hosting?', 3],
+    ['done', 'Definition of done', /\b(done|approval|approve|accept\w*|sign.?off)\b/i, 'What must work for you to approve the project?', 2]
+  ];
+  const VAGUE = { modern: 'design', simple: 'features', nice: 'design', beautiful: 'design', attractive: 'design', professional: 'design', quickly: 'deadline', asap: 'deadline', soon: 'deadline', urgent: 'deadline', cheap: 'budget', affordable: 'budget', some: 'features', etc: 'features', basic: 'features' };
+  const UNSURE = /\b(not sure|don'?t know|not decided|maybe|might|tbd|later|yet to)\b/i;
+  const CUE = /\b(need|needs|want|wants|must|should|include|add|send|provide|deliver|build|create|no|not)\b/i;
+  const sentences = t => (t.match(/[^.!?\n]+(?:\.(?=\d)[^.!?\n]*)*[.!?]?/g) || []).map(s => s.trim()).filter(s => s.length > 3);
+  const topicOf = s => TOPICS.find(t => t[2].test(s));
+  const question = (id) => TOPICS.find(t => t[0] === id);
+  function review(text) {
+    const out = [], seen = new Set();
+    for (const s of sentences(text)) {
+      const vague = Object.keys(VAGUE).filter(w => new RegExp('\\b' + w + '\\b', 'i').test(s));
+      const t = topicOf(s);
+      vague.forEach(w => {
+        const q = question(VAGUE[w]);
+        seen.add(q[0]);
+        out.push({ label: 'Unclear', text: '"' + w + '" needs a definition', quote: s, topic: q[0], question: 'What do you mean by "' + w + '"? ' + q[3], priority: q[4] });
+      });
+      if (!t && !CUE.test(s)) continue;
+      TOPICS.filter(x => x[2].test(s)).forEach(x => seen.add(x[0]));
+      const unsure = UNSURE.test(s);
+      const specific = t || !vague.length;
+      if (specific) out.push({ label: unsure ? 'Unclear' : 'Confirmed', text: s, quote: s, topic: t ? t[0] : 'features', question: unsure ? 'Can you confirm this: "' + s + '"' : '', priority: 2 });
+    }
+    TOPICS.filter(t => !seen.has(t[0])).forEach(t => out.push({ label: 'Missing', text: t[1], quote: '', topic: t[0], question: t[3], priority: t[4] }));
+    return out;
+  }
+  function verify(points, text) {
+    return points.map(p => (p.quote && text.includes(p.quote)) || p.label === 'Missing' ? p : { ...p, label: 'Unclear', quote: '', question: p.question || 'Can you confirm: ' + p.text + '?' });
+  }
+  function replyUpdates(points, reply) {
+    const s = sentences(reply);
+    return points.map((p, i) => {
+      if (p.label === 'Confirmed') return null;
+      const t = question(p.topic);
+      const hit = t && s.find(x => t[2].test(x) && !UNSURE.test(x));
+      return hit ? { i, quote: hit } : null;
+    }).filter(Boolean);
+  }
+  const api = { review, verify, replyUpdates, TOPICS };
+  if (typeof module !== 'undefined') module.exports = api; else g.Engine = api;
+})(this);
+</script><script>
+const $=id=>document.getElementById(id),KEY='briefready';let S={text:'',points:[]};
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function show(mark){$('out').hidden=!S.points.length;const o=$('orig');o.textContent='';const i=mark?S.text.indexOf(mark):-1;
+if(i<0)o.textContent=S.text;else{o.append(S.text.slice(0,i));el('mark',mark,o);o.append(S.text.slice(i+mark.length));o.scrollIntoView({behavior:'smooth'})}}
+function draw(){const L=$('list');L.textContent='';S.points.forEach((p,i)=>{const d=el('div','',L);d.className='p '+p.label;
+const s=el('select','',d);s.setAttribute('aria-label','Label');['Confirmed','Unclear','Missing'].forEach(v=>el('option',v,s));s.value=p.label;
+s.onchange=()=>{p.label=s.value;p.by='label set by you';draw()};
+const t=el('input','',d);t.value=p.text;t.setAttribute('aria-label','Point text');t.onchange=()=>{p.text=t.value.trim()||p.text;p.by='edited by you';draw()};
+if(p.quote){const q=el('blockquote','“'+p.quote+'”',d);q.tabIndex=0;q.onclick=q.onkeydown=()=>show(p.quote)}
+if(p.by)el('small',p.by+' ',d);const x=el('button','Remove',d);x.onclick=()=>{S.points.splice(i,1);draw()}});$('count').textContent=['Confirmed','Unclear','Missing'].map(l=>S.points.filter(p=>p.label===l).length+' '+l.toLowerCase()).join(' · ');outputs();save()}
+function outputs(){const by=l=>S.points.filter(p=>p.label===l),c=by('Confirmed'),open=S.points.filter(p=>p.label!=='Confirmed');
+$('brief').textContent='PROJECT BRIEF (draft)\n\nConfirmed\n'+(c.map(p=>'- '+p.text).join('\n')||'- Nothing confirmed yet')+'\n\nTo be confirmed\n'+(open.map(p=>'- '+Engine.TOPICS.find(t=>t[0]===p.topic)?.[1]+': To be confirmed').filter((v,i,a)=>a.indexOf(v)===i).join('\n')||'- Nothing')+'\n\nDeliverables checklist\n'+(c.map(p=>'[ ] '+p.text).join('\n')||'[ ] To be confirmed');
+const groups=['Needed before pricing','Needed before design','Can wait'];
+$('qs').textContent=groups.map((g,n)=>{const q=[...new Set(open.filter(p=>(p.priority||2)===n+1).map(p=>p.question||'Please confirm: '+p.text))];return q.length?g+'\n'+q.map(x=>'- '+x).join('\n'):''}).filter(Boolean).join('\n\n')||'No open questions.'}
+$('go').onclick=async()=>{const text=$('req').value.trim();$('msg').textContent='';if(text.length<15){$('msg').textContent='Please paste a longer request (at least 15 characters).';return}
+$('go').disabled=true;$('go').textContent='Reviewing…';let points;
+try{const r=await fetch('api/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});if(!r.ok)throw 0;points=(await r.json()).points}
+catch(e){points=Engine.review(text);$('msg').textContent='Reviewed with built-in rules (AI not available).'}
+S={text,points};$('ups').textContent='';draw();show();$('out').scrollIntoView({behavior:'smooth'});$('go').disabled=false;$('go').textContent='Review request'};
+$('sample').onclick=()=>{$('req').value="Build a modern website for my bakery quickly. It needs a menu page and a contact form. I'll send the photos."};
+$('reset').onclick=()=>{if($('reset').textContent==='Start over'){$('reset').textContent='Tap again to erase';return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+$('add').onclick=()=>{const v=$('new').value.trim();if(!v)return;S.points.push({label:'Unclear',text:v,quote:'',topic:'features',by:'added by you',priority:2});$('new').value='';draw()};
+$('check').onclick=()=>{const reply=$('reply').value.trim(),U=$('ups');U.textContent='';const found=Engine.replyUpdates(S.points,reply);
+if(!found.length){el('p','No matching answers found. You can edit points by hand.',U);return}
+const boxes=found.map(f=>{const l=el('label','',U);l.style.display='block';const c=el('input','',l);c.type='checkbox';c.style.width='auto';l.append(' '+S.points[f.i].text+' → “'+f.quote+'”');return[c,f]});
+el('button','Accept ticked',U).onclick=()=>{boxes.filter(b=>b[0].checked).forEach(([,f])=>Object.assign(S.points[f.i],{label:'Confirmed',text:f.quote,quote:'',question:'',by:'from client reply'}));U.textContent='';draw()}};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const n=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select the text to copy'}setTimeout(()=>b.textContent=n,1500)});
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.points){S=v;$('req').value=v.text;draw();show()}}catch(e){}
+</script></body></html>

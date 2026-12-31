@@ -1,0 +1,13 @@
+const assert = require('assert'), E = require('./engine.js');
+const t = "Build a modern website for my bakery quickly. It needs a menu page and a contact form. I'll send the photos.";
+const p = E.review(t);
+assert(p.some(x => x.label === 'Unclear' && x.text.includes('modern')));
+assert(p.some(x => x.label === 'Confirmed' && x.quote.includes('menu page')));
+assert(p.some(x => x.label === 'Missing' && x.topic === 'budget'));
+assert(p.every(x => !x.quote || t.includes(x.quote)));
+assert.strictEqual(E.verify([{ label: 'Confirmed', text: 'Payments', quote: 'online payments' }], t)[0].label, 'Unclear');
+assert(E.replyUpdates(p, 'My budget is Rs 8000.').length === 1);
+assert(E.review('!!!! ???? ....').every(x => x.label === 'Missing'));
+console.log('All tests passed');
+assert(require('fs').readFileSync('index.html', 'utf8').includes(require('fs').readFileSync('engine.js', 'utf8')), 'index.html engine copy is out of date');
+console.log('Page copy matches engine.js');
