@@ -46,6 +46,16 @@
       return hit ? { i, quote: hit } : null;
     }).filter(Boolean);
   }
-  const api = { review, verify, replyUpdates, TOPICS };
+  // Fixed rules overrule the AI: vague wording is never Confirmed, and Confirmed text is the client's own words.
+  function guard(ai, text) {
+    const rules = review(text);
+    const isVague = s => Object.keys(VAGUE).some(w => new RegExp('\\b' + w + '\\b', 'i').test(s));
+    const kept = verify(ai, text).filter(p => !p.quote || !isVague(p.quote) || topicOf(p.quote))
+      .map(p => p.label === 'Confirmed' ? { ...p, text: p.quote, question: '' } : p);
+    const vague = rules.filter(p => p.label === 'Unclear' && /^What do you mean by/.test(p.question));
+    const covered = new Set(kept.map(p => p.topic));
+    return [...vague, ...kept, ...rules.filter(p => p.label === 'Missing' && !covered.has(p.topic))];
+  }
+  const api = { review, verify, guard, replyUpdates, TOPICS };
   if (typeof module !== 'undefined') module.exports = api; else g.Engine = api;
 })(this);
